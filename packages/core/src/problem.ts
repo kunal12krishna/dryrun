@@ -13,14 +13,22 @@ export interface Constraint {
   variable: string;
   min: number;
   max: number;
+  /**
+   * Set when a bound was written in terms of another quantity, e.g. `1 <= k <= nums.length`.
+   * `min`/`max` then hold the resolved number (or ±Infinity if it couldn't be resolved), and
+   * generators use the reference to keep inputs consistent (k never exceeds the array length).
+   */
+  minRef?: string;
+  maxRef?: string;
   /** The original text, so the UI can show what was parsed and the user can fix it. */
   raw: string;
 }
 
 export interface Example {
-  /** Arguments in signature order. */
-  args: JsonValue[];
-  expected: JsonValue;
+  /** Named inputs as written, e.g. `nums = [2,7,11,15], target = 9`. Matched to the signature by name. */
+  inputs: { name: string; value: JsonValue }[];
+  /** Undefined when the output couldn't be read as a value. */
+  expected?: JsonValue;
   /** The example's text as it appeared in the statement. */
   raw: string;
 }

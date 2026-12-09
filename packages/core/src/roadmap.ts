@@ -32,7 +32,7 @@ export const CAPABILITY_MILESTONE: Record<Capability, Milestone> = {
 };
 
 /** Milestones that have shipped. A capability is available when its milestone is listed. */
-export const SHIPPED: readonly Milestone[] = ['M0'];
+export const SHIPPED: readonly Milestone[] = ['M0', 'M1'];
 
 export function isAvailable(capability: Capability): boolean {
   return SHIPPED.includes(CAPABILITY_MILESTONE[capability]);
