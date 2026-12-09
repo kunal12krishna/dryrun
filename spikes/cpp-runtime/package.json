@@ -1,0 +1,10 @@
+{
+  "name": "spike-cpp-runtime",
+  "private": true,
+  "type": "module",
+  "description": "M0.5 spike: in-browser C++ toolchains. Not part of the workspace; see docs/decisions/001-cpp-runtime.md.",
+  "dependencies": {
+    "@live-codes/clang-wasm": "^0.3.0",
+    "@yowasp/clang": "^22.0.0-git20695-13"
+  }
+}
