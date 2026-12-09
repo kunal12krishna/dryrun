@@ -1,6 +1,29 @@
 /**
- * @dryrun/complexity: Measures a solution's growth empirically: size ladder, worst-shape probing, weighted curve fitting, tie groups, and the comparison against the constraint budget.
- *
- * Status: not started. Lands in M1 (see docs/plan.md §5). Intentionally empty until then.
+ * @dryrun/complexity: measures a solution's growth empirically and compares it with the
+ * constraint budget. Runtime-agnostic: give it anything with `time` and `countOps`.
  */
-export {};
+export {
+  CANDIDATES,
+  DEFAULT_FIT,
+  TIME_FIT,
+  fitComplexity,
+  growth,
+  predict,
+  type FitOptions,
+  type FitResult,
+  type ModelFit,
+  type Point,
+} from './fit';
+export {
+  SHAPE_LABEL,
+  analyzeComplexity,
+  sizeLadder,
+  verdictLabel,
+  type AnalyzeOptions,
+  type Budget,
+  type ComplexityPoint,
+  type ComplexityResult,
+  type Measurer,
+  type Mode,
+  type StopReason,
+} from './analyze';

@@ -5,5 +5,17 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@dryrun/core": "workspace:*",
+    "@dryrun/gen": "workspace:*"
+  },
+  "devDependencies": {
+    "@dryrun/approach": "workspace:*",
+    "@dryrun/lang": "workspace:*",
+    "@dryrun/runtime-python": "workspace:*",
+    "pyodide": "314.0.8",
+    "web-tree-sitter": "0.27.2",
+    "tree-sitter-python": "0.25.0"
   }
 }
