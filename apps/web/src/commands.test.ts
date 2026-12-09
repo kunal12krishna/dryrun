@@ -23,6 +23,8 @@ describe('commands', () => {
       'share',
       'toggle-story',
       'shortcuts',
+      'paste-problem',
+      'toggle-measure',
     ]) {
       expect(ids).toContain(id);
     }
@@ -31,9 +33,14 @@ describe('commands', () => {
   it('says which milestone brings an unshipped command instead of doing nothing', () => {
     executeCommand(find('run-examples'));
     expect(useApp.getState().toast?.message).toBe('Run examples arrives in M2.');
+    executeCommand(find('start-stress-test'));
+    expect(useApp.getState().toast?.message).toBe('Start stress test arrives in M5.');
+  });
+
+  it('runs Python examples now that M1 has shipped', () => {
     useApp.setState({ language: 'python' });
-    executeCommand(find('run-examples'));
-    expect(useApp.getState().toast?.message).toBe('Run examples arrives in M1.');
+    expect(find('run-examples').capability).toBe('run-python');
+    expect(find('analyse-complexity').capability).toBe('complexity');
   });
 
   it('runs shipped commands', () => {

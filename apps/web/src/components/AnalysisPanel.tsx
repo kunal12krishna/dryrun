@@ -1,6 +1,7 @@
 import { comingIn, isAvailable, type Capability } from '@dryrun/core';
 import { useRef, type KeyboardEvent } from 'react';
 import { ANALYSIS_TABS, useApp, type AnalysisTab } from '../state/store';
+import { ComplexityPanel } from './ComplexityPanel';
 import styles from './AnalysisPanel.module.css';
 
 interface TabInfo {
@@ -92,6 +93,7 @@ export function AnalysisPanel() {
         className={active === 'animate' ? `${styles.content} ${styles.canvas}` : styles.content}
         data-testid={`panel-${active}`}
       >
+        {active === 'complexity' && isAvailable('complexity') && <ComplexityPanel />}
         {!isAvailable(info.capability) && (
           <div className={styles.empty}>
             <h3 className={styles.heading}>{info.heading}</h3>

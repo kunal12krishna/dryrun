@@ -1,6 +1,7 @@
 import { autocompletion, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { bracketMatching, indentOnInput, indentUnit } from '@codemirror/language';
+import { lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from '@codemirror/lint';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import {
@@ -15,6 +16,8 @@ import {
 } from '@codemirror/view';
 import { LANGUAGE_LABEL, type Language } from '@dryrun/core';
 import { useEffect, useRef } from 'react';
+import { scheduleSignatureDetection } from '../services/signatures';
+import { useSession } from '../state/session';
 import { useApp } from '../state/store';
 import { editorHandle } from './handle';
 import { loadLanguage } from './languages';
@@ -60,8 +63,12 @@ function extensionsFor(language: Language): Extension[] {
     EditorView.contentAttributes.of({
       'aria-label': `Solution code, ${LANGUAGE_LABEL[language]}. Press Escape then Tab to leave the editor.`,
     }),
+    lintGutter(),
     EditorView.updateListener.of((update) => {
-      if (update.docChanged) useApp.getState().setCode(language, update.state.doc.toString());
+      if (!update.docChanged) return;
+      const code = update.state.doc.toString();
+      useApp.getState().setCode(language, code);
+      scheduleSignatureDetection(language, code);
     }),
   ];
 }
@@ -74,6 +81,10 @@ export default function CodeEditor() {
   const host = useRef<HTMLDivElement>(null);
   const states = useRef(new Map<Language, EditorState>());
   const language = useApp((s) => s.language);
+  const epoch = useApp((s) => s.codeEpoch[s.language]);
+  const loadedEpochs = useRef(new Map<Language, number>());
+  const diagnostics = useSession((s) => s.run.diagnostics);
+  const results = useSession((s) => s.run.results);
 
   useEffect(() => {
     if (!host.current) return;
@@ -88,6 +99,11 @@ export default function CodeEditor() {
   useEffect(() => {
     const view = editorHandle.view;
     if (!view) return;
+    // Code replaced from outside (a sample) wins over the saved editor state.
+    if (loadedEpochs.current.get(language) !== epoch) {
+      states.current.delete(language);
+      loadedEpochs.current.set(language, epoch);
+    }
     const saved = states.current.get(language);
     view.setState(
       saved ??
@@ -104,11 +120,39 @@ export default function CodeEditor() {
     });
     // On the next switch, keep this language's state (and its undo history) for later.
     const stateMap = states.current;
+    scheduleSignatureDetection(language, view.state.doc.toString(), 0);
     return () => {
       current = false;
       stateMap.set(language, view.state);
     };
-  }, [language]);
+  }, [language, epoch]);
+
+  // Compile errors and runtime errors become inline diagnostics.
+  useEffect(() => {
+    const view = editorHandle.view;
+    if (!view) return;
+    const doc = view.state.doc;
+    const lineRange = (line: number) => {
+      const l = doc.line(Math.min(Math.max(1, line), doc.lines));
+      return { from: l.from, to: Math.max(l.from, l.to) };
+    };
+    const items: CmDiagnostic[] = diagnostics.map((d) => ({
+      ...lineRange(d.line),
+      severity: d.severity === 'note' ? 'info' : d.severity,
+      message: d.message,
+    }));
+    for (const r of results) {
+      const o = r.outcome;
+      if ((o.kind === 'runtime-error' || o.kind === 'recursion') && o.line !== undefined) {
+        items.push({
+          ...lineRange(o.line),
+          severity: 'error',
+          message: `Example ${r.index + 1}: ${o.message}`,
+        });
+      }
+    }
+    view.dispatch(setDiagnostics(view.state, items));
+  }, [diagnostics, results, language, epoch]);
 
   return <div ref={host} className={styles.editor} data-testid="code-editor" />;
 }

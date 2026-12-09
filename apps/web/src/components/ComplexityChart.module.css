@@ -1,0 +1,91 @@
+.figure {
+  margin: 0;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.grid {
+  stroke: var(--border);
+}
+
+.tick {
+  fill: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+
+.axis {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}
+
+.point {
+  fill: var(--c-blue);
+}
+
+.best {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+
+.runner {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+
+.extra {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend > span::before {
+  content: '';
+  display: inline-block;
+}
+
+.keyPoint::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-blue);
+}
+
+.keyBest::before {
+  width: 14px;
+  border-top: 1.5px solid var(--text-primary);
+}
+
+.keyRunner::before {
+  width: 14px;
+  border-top: 1.5px dashed var(--text-muted);
+}
+
+.keyExtra::before {
+  width: 14px;
+  border-top: 2px dotted var(--text-primary);
+}

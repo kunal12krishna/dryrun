@@ -1,4 +1,5 @@
 import { CAPABILITY_MILESTONE, LANGUAGE_LABEL, isAvailable, type Capability } from '@dryrun/core';
+import { useSession } from './state/session';
 import { useApp, type AnalysisTab } from './state/store';
 
 export type CommandGroup = 'Analyse' | 'Navigate' | 'Editor' | 'Session' | 'Help';
@@ -43,14 +44,27 @@ export function buildCommands({ focusEditor }: CommandDeps): Command[] {
       shortcut: 'Mod+Enter',
       allowInText: true,
       capability: app.language === 'cpp' ? 'run-cpp' : 'run-python',
-      run: noop,
+      run: () => void import('./services/actions').then((m) => m.runExamples()),
     },
     {
       id: 'analyse-complexity',
       title: 'Analyse complexity',
       group: 'Analyse',
       capability: 'complexity',
-      run: noop,
+      run: () => void import('./services/actions').then((m) => m.analyseComplexity()),
+    },
+    {
+      id: 'toggle-measure',
+      title:
+        useSession.getState().complexity.mode === 'time'
+          ? 'Measure complexity by operation count'
+          : 'Measure complexity by time',
+      group: 'Analyse',
+      capability: 'complexity',
+      run: () => {
+        const s = useSession.getState();
+        s.setComplexityMode(s.complexity.mode === 'time' ? 'ops' : 'time');
+      },
     },
     {
       id: 'start-stress-test',
@@ -90,7 +104,14 @@ export function buildCommands({ focusEditor }: CommandDeps): Command[] {
       title: 'Load a sample problem',
       group: 'Session',
       capability: 'samples',
-      run: noop,
+      run: () => useApp.getState().setSamplesOpen(true),
+    },
+    {
+      id: 'paste-problem',
+      title: 'Paste a problem',
+      group: 'Session',
+      capability: 'problem-paste',
+      run: () => useApp.getState().setPasteOpen(true),
     },
     { id: 'share', title: 'Copy share link', group: 'Session', capability: 'share', run: noop },
     {

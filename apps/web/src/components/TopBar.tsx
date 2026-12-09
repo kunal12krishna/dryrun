@@ -5,6 +5,8 @@ import {
   isAvailable,
   type Language,
 } from '@dryrun/core';
+import { runExamples } from '../services/actions';
+import { useSession } from '../state/session';
 import { useApp } from '../state/store';
 import { Button } from './Button';
 import { Kbd } from './Kbd';
@@ -18,6 +20,9 @@ export function TopBar() {
   const setLanguage = useApp((s) => s.setLanguage);
   const setPaletteOpen = useApp((s) => s.setPaletteOpen);
   const notify = useApp((s) => s.notify);
+  const setPasteOpen = useApp((s) => s.setPasteOpen);
+  const problemTitle = useSession((s) => s.problem?.title);
+  const running = useSession((s) => s.run.status === 'running');
 
   const runCapability = language === 'cpp' ? 'run-cpp' : 'run-python';
   const canRun = isAvailable(runCapability);
@@ -27,14 +32,11 @@ export function TopBar() {
     <header className={styles.bar}>
       <Logo />
 
-      <button
-        type="button"
-        className={styles.problemField}
-        aria-disabled="true"
-        onClick={() => notify(`Problem input arrives in ${CAPABILITY_MILESTONE['problem-paste']}.`)}
-      >
-        <span>Paste a LeetCode link or problem statement</span>
-        <span className={styles.soon}>{comingIn('problem-paste')}</span>
+      <button type="button" className={styles.problemField} onClick={() => setPasteOpen(true)}>
+        <span>{problemTitle ?? 'Paste a problem statement'}</span>
+        <span className={styles.soon}>
+          LeetCode links arrive in {CAPABILITY_MILESTONE['problem-leetcode']}
+        </span>
       </button>
 
       <div className={styles.actions}>
@@ -71,14 +73,18 @@ export function TopBar() {
           variant="primary"
           unavailable={!canRun}
           title={canRun ? undefined : comingIn(runCapability)}
+          aria-busy={running || undefined}
           onClick={() => {
-            if (!canRun)
-              notify(
-                `Running ${LANGUAGE_LABEL[language]} arrives in ${CAPABILITY_MILESTONE[runCapability]}.`,
-              );
+            if (canRun) {
+              void runExamples();
+              return;
+            }
+            notify(
+              `Running ${LANGUAGE_LABEL[language]} arrives in ${CAPABILITY_MILESTONE[runCapability]}.`,
+            );
           }}
         >
-          Run
+          {running ? 'Running…' : 'Run'}
           <Kbd keys="Mod+Enter" />
         </Button>
 

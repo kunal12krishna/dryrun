@@ -34,7 +34,8 @@ export function useGlobalShortcuts(commands: Command[]) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const { paletteOpen, shortcutsOpen, setPaletteOpen } = useApp.getState();
+      const { paletteOpen, shortcutsOpen, pasteOpen, samplesOpen, setPaletteOpen } =
+        useApp.getState();
 
       if (matchesShortcut(event, 'Mod+K', isApple)) {
         event.preventDefault();
@@ -43,7 +44,7 @@ export function useGlobalShortcuts(commands: Command[]) {
         return;
       }
       // Dialogs own the keyboard while open.
-      if (paletteOpen || shortcutsOpen || event.repeat) return;
+      if (paletteOpen || shortcutsOpen || pasteOpen || samplesOpen || event.repeat) return;
 
       const inText = isTextContext(event.target);
       const inWidget = isKeyboardWidget(event.target);

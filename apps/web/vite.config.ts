@@ -3,11 +3,13 @@
 import { APP_NAME } from '../../packages/core/src/brand.ts';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { runtimeAssets } from './build/runtime-assets.ts';
 import { crossOriginIsolationHeaders, productionHeaders } from './security-headers.ts';
 
 export default defineConfig({
   plugins: [
     react(),
+    runtimeAssets(),
     {
       name: 'app-name',
       transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', APP_NAME),
