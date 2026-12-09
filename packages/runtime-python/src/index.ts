@@ -1,6 +1,8 @@
 /**
- * @dryrun/runtime-python: Pyodide in a Web Worker: executor, timing harness and (M3) the `sys.settrace` tracer.
+ * @dryrun/runtime-python: Python in the browser. Pyodide runs in a Web Worker behind a typed
+ * RPC; the main thread uses `PythonRuntime`. The tracer (`sys.settrace`) arrives in M3.
  *
- * Status: not started. Lands in M1 (see docs/plan.md §5). Intentionally empty until then.
+ * Subpaths: `./harness` (Pyodide-side logic, also used by Node tests), `./worker` (the worker).
  */
-export {};
+export { PythonRuntime, type PythonRuntimeOptions } from './client';
+export { FATAL_ERROR, type PythonApi } from './protocol';

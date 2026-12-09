@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./harness": "./src/harness.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "dependencies": {
+    "@dryrun/core": "workspace:*",
+    "pyodide": "314.0.8"
   }
 }
