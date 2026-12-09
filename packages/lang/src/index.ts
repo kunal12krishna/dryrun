@@ -1,6 +1,11 @@
 /**
- * @dryrun/lang: Tree-sitter parsing shared by both languages: signature and entry-point detection, and a language-neutral `ParamType` describing each parameter.
- *
- * Status: not started. Lands in M1 (see docs/plan.md §5). Intentionally empty until then.
+ * @dryrun/lang: tree-sitter parsing shared by both languages. M1: Python signatures and entry
+ * points. C++ signatures arrive in M2, instrumentation in M4.
  */
-export {};
+export {
+  createSignatureParser,
+  pickEntryPoint,
+  type GrammarSource,
+  type SignatureParser,
+} from './signatures';
+export { pythonType } from './python-types';
