@@ -14,7 +14,7 @@
 5. LeetCode fetch per 4.9, on four conditions: cache results, fetch only the public statement, rate-limit, and always fall back to paste.
 6. Kunal reviews the LeetCode-style evaluation set. **Deliverable (M6):** labels pre-filled for all ~80 problems in a review file with _problem, label, confidence_, sorted lowest-confidence first.
 
-**M0.5 C++ spike (2026-12-09):** in-browser compilation passes the kill criterion. Proposed: YoWASP clang 22 with the wasi-sdk-34 exception-enabled sysroot, ≈ 28 MB gzip, 0.4–1.6 s per compile. See [ADR 001](decisions/001-cpp-runtime.md), *awaiting Kunal's sign-off*. New limitation found: browsers cap recursion depth at about 5.5k (Chromium) to 32k (Firefox) frames, well below LeetCode's.
+**M0.5 C++ spike (2026-12-09):** in-browser compilation passes the kill criterion. Proposed: YoWASP clang 22 with the wasi-sdk-34 exception-enabled sysroot, ≈ 28 MB gzip, 0.4–1.6 s per compile. See [ADR 001](decisions/001-cpp-runtime.md), _awaiting Kunal's sign-off_. New limitation found: browsers cap recursion depth at about 5.5k (Chromium) to 32k (Firefox) frames, well below LeetCode's.
 
 **Toolchain deviations found in M0** (none changes the stack):
 
