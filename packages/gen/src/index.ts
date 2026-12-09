@@ -1,6 +1,14 @@
 /**
- * @dryrun/gen: Input generators (random, sorted, reverse-sorted, all-equal, line-shaped trees, dense graphs…) and type-aware shrinkers, driven by `ParamType` and the problem's constraints. Used by Complexity and Why-wrong.
- *
- * Status: not started. Lands in M1 (see docs/plan.md §5). Intentionally empty until then.
+ * @dryrun/gen: input generators driven by a function's signature and the problem's constraints.
+ * Shrinkers (for Why-wrong) arrive in M5.
  */
-export {};
+export { Rng } from './random';
+export {
+  SHAPE_LABEL,
+  generateInput,
+  planInputs,
+  type InputPlan,
+  type ParamPlan,
+  type Range,
+  type Shape,
+} from './plan';
