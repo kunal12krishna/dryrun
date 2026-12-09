@@ -1,0 +1,84 @@
+.panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+}
+
+.tabs {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-ui);
+}
+
+.tab:hover {
+  color: var(--text-secondary);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--text-primary);
+}
+
+/* The active tab is marked by a short rule that sits on the panel's bottom border. */
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--text-primary);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+
+.canvas {
+  background: var(--canvas);
+}
+
+.empty {
+  margin: auto;
+  max-width: 44ch;
+  padding: var(--space-4) var(--space-3);
+}
+
+.heading {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
+}
+
+.body {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+.milestone {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

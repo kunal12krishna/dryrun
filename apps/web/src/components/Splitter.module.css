@@ -1,0 +1,32 @@
+.splitter {
+  position: relative;
+  width: 1px;
+  background: var(--border);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* A wider invisible hit area, and a visible line on hover, drag and focus. */
+.splitter::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+  inset: 0 -1px;
+  background: transparent;
+  transition: background-color var(--dur-fast) var(--ease-ui);
+}
+
+.splitter:hover::after,
+.splitter:active::after,
+.splitter:focus-visible::after {
+  background: var(--c-blue);
+}
+
+.splitter:focus-visible {
+  box-shadow: none;
+}
