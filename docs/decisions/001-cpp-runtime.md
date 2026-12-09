@@ -1,6 +1,6 @@
 # ADR 001: C++ runtime
 
-**Status:** proposed, pending Kunal's sign-off (M0.5) · **Date:** 2026-12-09
+**Status:** accepted (Kunal, 2026-12-09) · **Date:** 2026-12-09
 
 ## Context
 
@@ -21,6 +21,14 @@ The time-boxed spike ([`spikes/cpp-runtime`](../../spikes/cpp-runtime), [full re
 | Compile a 100-line file                  | 0.9 s (Chromium), 1.3 s (Firefox), 1.1 s (WebKit), using a precompiled `bits/stdc++.h`. Other corpus files: 0.44–1.56 s.                                                                                            |
 | Works in a Web Worker                    | Yes, as a module worker. Needs no `SharedArrayBuffer` and no JSPI. No CSP violations under ADR 003's policy.                                                                                                        |
 | License                                  | ISC (YoWASP glue); Apache-2.0 WITH LLVM-exception (LLVM, libc++, wasi-sdk), with MIT/CC0 parts in wasi-libc. All permissive, compatible with our MIT license; attribution goes in a THIRD_PARTY_NOTICES file in M2. |
+
+### Loading rules (Kunal's conditions for acceptance)
+
+1. **Downloaded only when needed.** Nothing C++ is fetched until the user switches the language to C++ (or opens a C++ sample or share link). Python users never pay for it.
+2. **Real progress.** The UI shows bytes received out of the known total for each file, from a size manifest generated at build time, plus an ETA. No fake spinners.
+3. **Cached after the first load.** A service worker serves versioned toolchain files cache-first from Cache Storage, so later visits load from disk with no download. The cache key includes the toolchain version, and old versions are deleted on upgrade.
+
+M2's e2e tests check all three: no toolchain requests while in Python, progress events on switching, and zero network bytes for the toolchain on reload.
 
 ### How the build works (M2)
 
@@ -46,8 +54,8 @@ YoWASP is a full clang driver: any flag and any link line work as they would on 
 - **Deep recursion is the real limit, and it's the browser's, not the compiler's.** Each wasm call uses the engine's own stack, which page code can't resize. Measured maximum DFS depth in a worker: about 5 500 in Chromium, 8 300 in WebKit and 32 500 in Firefox. LeetCode's native stack allows roughly 100 000.
   - JSPI (running wasm on a separate, growable stack) raises Chromium to about 15 700, which helps but doesn't close the gap.
   - The same limit will apply to Python in Pyodide.
-  - What we do: detect the stack-overflow trap and explain it plainly ("your recursion went deeper than this browser allows, about N calls; it may still pass on LeetCode"). The Complexity detector records "stopped: stack limit" instead of failing silently. Animations are unaffected, since they use small inputs.
-  - Whether to also offer the optional local runner for deep-recursion cases is Kunal's call. It is not needed for compilation.
+  - How we handle it, in both languages: see [ADR 009](009-recursion-limits.md). We probe the real limit, use JSPI where available, explain overflows plainly, and stop the complexity ladder early with an "extrapolated" label.
+  - The optional local runner is deferred to the post-M8 ideas list (Kunal, 2026-12-09).
 - **Exceptions need current engines** (standard `exnref`). It's verified on today's Chromium, Firefox and WebKit. The app will feature-detect it and explain if a browser lacks it, rather than miscompiling.
 - **About 28 MB to download, once,** with an honest progress bar (spec §8). The toolchain uses a few hundred MB of memory while loaded, which is why it lives in one long-lived worker.
 - **Hosting.** The largest file is 21.4 MB gzipped. Vercel's per-file limits must be confirmed on the first deploy; the fallback is splitting the file into chunks under 20 MB, which works on any static host.

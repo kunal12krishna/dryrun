@@ -16,6 +16,10 @@
 
 **M0.5 C++ spike (2026-12-09):** in-browser compilation passes the kill criterion. Proposed: YoWASP clang 22 with the wasi-sdk-34 exception-enabled sysroot, ≈ 28 MB gzip, 0.4–1.6 s per compile. See [ADR 001](decisions/001-cpp-runtime.md), _awaiting Kunal's sign-off_. New limitation found: browsers cap recursion depth at about 5.5k (Chromium) to 32k (Firefox) frames, well below LeetCode's.
 
+**Recursion limits (2026-12-09):** [ADR 009](decisions/009-recursion-limits.md). JSPI is used automatically where supported. The real limit is probed at runtime startup, the complexity ladder stops before it and labels results as extrapolated, and the same applies to Python and C++. No local runner in v1.
+
+**M1 done (2026-12-09):** the Python runtime, paste mode, constraint parser and budget, generators, complexity detector (both views) and samples. Findings: [ADR 006](decisions/006-complexity-fitting.md) (fitting and accuracy) and [ADR 009](decisions/009-recursion-limits.md) (C-level recursion in Pyodide, linked-list teardown). Not done in M1, and flagged: a Vercel deploy (waiting for `vercel login`) and graph input generators (with the graph samples).
+
 **Toolchain deviations found in M0** (none changes the stack):
 
 - **pnpm 10.34**, not 12. The pnpm 12 package uses a layout that Node 24's corepack (0.34) can't launch. pnpm 10 is the newest major corepack runs. Revisit when corepack catches up.
@@ -349,3 +353,11 @@ Every milestone ends with all tests green, package READMEs and the main README u
 4. **License:** MIT?
 5. **LeetCode fetch:** do you agree with 4.9, i.e. feature flag plus ToS check, never showing tags, and the extension as the proper route?
 6. **The LeetCode-style evaluation set (4.6):** are you willing to spend ~30 minutes reviewing my labels for ~80 problems? Your labels are what make that number believable to an interviewer.
+
+---
+
+## Post-M8 ideas
+
+Not scheduled. Each one needs Kunal's go-ahead.
+
+- **Optional local C++ runner** (`pnpm dryrun-local`, off by default): native stack depth for recursion-heavy solutions that exceed the browser's limit (ADR 009).
