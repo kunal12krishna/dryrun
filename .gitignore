@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.vercel/
+.DS_Store
+*.log
+test-results/
+playwright-report/
+blob-report/
+.env*
+!.env.example
+
+# ml/ (from M6): datasets are downloaded by script, never committed
+ml/.venv/
+ml/data/raw/
+__pycache__/
